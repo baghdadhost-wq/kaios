@@ -1,0 +1,85 @@
+#!/bin/bash
+# wifimon - drive the INTERNAL WiFi chip's monitor mode (Prima con_mode=4) from the Kali app.
+# Runs inside the Kali chroot (which bind-mounts /system ro, /proc, /dev). RX capture only;
+# no injection. The module can only be (re)loaded while WiFi is OFF, and the ONLY safe way
+# back to normal WiFi is a reboot (rmmod crashes the WCNSS subsystem -> never used here).
+KO=/system/lib/modules/pronto/pronto_wlan.ko
+IF=wlan0
+
+loaded() { lsmod 2>/dev/null | grep -q '^wlan '; }
+
+case "$1" in
+  on)
+    CH="${2:-6}"
+    if loaded; then
+      echo "خطأ: وحدة wlan محمّلة بالفعل (WiFi يعمل)."
+      echo "أوقف WiFi من إعدادات الهاتف أولاً (يُفرّغ الوحدة)، ثم أعد المحاولة."
+      exit 1
+    fi
+    echo "[1/4] تحميل المُشغّل بوضع monitor (con_mode=4) ..."
+    insmod "$KO" con_mode=4 || { echo "فشل insmod"; exit 1; }
+    sleep 2
+    echo "[2/4] رفع الواجهة ..."
+    ifconfig "$IF" up
+    echo "[3/4] ضبط القناة $CH (20MHz، كل الأنواع، radiotap) ..."
+    iwpriv "$IF" MonitorModeConf "$CH" 20 0 111 0 0 0 0 0 0
+    echo "[4/4] بدء الالتقاط ..."
+    iwpriv "$IF" monitor 1
+    sleep 1
+    T=$(cat /sys/class/net/$IF/type 2>/dev/null)
+    echo "---"
+    echo "نوع الواجهة: $T  (803 = radiotap = جاهز)"
+    dmesg 2>/dev/null | grep -iE 'Driver loaded in Monitor Mode|timeout on monitor' | tail -3
+    if [ "$T" = "803" ]; then
+      echo "✅ monitor جاهز على القناة $CH. استخدم «التقاط» الآن."
+    else
+      echo "⚠️ الواجهة ليست radiotap — قد يكون WiFi ما زال يعمل أو الـfirmware رفض الوضع."
+    fi
+    ;;
+  cap)
+    # live capture view (continuous until Stop)
+    [ -n "$2" ] && iwpriv "$IF" MonitorModeConf "$2" 20 0 111 0 0 0 0 0 0 && iwpriv "$IF" monitor 1
+    echo "التقاط حي على $IF (اضغط «إيقاف» للتوقف) ..."
+    exec tcpdump -i "$IF" -e -l
+    ;;
+  capfile)
+    OUT="/sdcard/${2:-capture}.pcap"
+    echo "الكتابة إلى $OUT (اضغط «إيقاف» للتوقف) ..."
+    exec tcpdump -i "$IF" -w "$OUT"
+    ;;
+  hopcap|hopfile)
+    # Channel hopping: re-issue MonitorModeConf for each channel while monitor is running
+    # (state==START makes each config retune the firmware). A background loop hops; tcpdump
+    # captures across all channels. The worker's Stop kills the whole process group.
+    DWELL="${3:-0.3}"
+    CHANS="1 2 3 4 5 6 7 8 9 10 11 12 13"
+    if [ "$(cat /sys/class/net/$IF/type 2>/dev/null)" != "803" ]; then
+      echo "فعّل monitor أولاً («تفعيل monitor»)."; exit 1
+    fi
+    ( while :; do for c in $CHANS; do
+        iwpriv "$IF" MonitorModeConf "$c" 20 0 111 0 0 0 0 0 0 >/dev/null 2>&1
+        sleep "$DWELL"
+      done; done ) &
+    HOP=$!
+    trap 'kill $HOP 2>/dev/null' EXIT INT TERM
+    if [ "$1" = "hopfile" ]; then
+      OUT="/sdcard/${2:-capture}.pcap"
+      echo "قفز القنوات 1-13 (مكوث ${DWELL}s) + كتابة إلى $OUT. «إيقاف» للتوقف ..."
+      tcpdump -i "$IF" -w "$OUT"
+    else
+      echo "قفز القنوات 1-13 (مكوث ${DWELL}s) + التقاط حي. «إيقاف» للتوقف ..."
+      tcpdump -i "$IF" -e -l
+    fi
+    ;;
+  status)
+    echo -n "الوحدة: "; loaded && echo "محمّلة" || echo "غير محمّلة"
+    echo -n "نوع $IF: "; cat /sys/class/net/$IF/type 2>/dev/null || echo "غير موجود"
+    ;;
+  restore)
+    echo "إعادة تشغيل الهاتف لاستعادة WiFi الطبيعي ..."
+    /system/bin/reboot
+    ;;
+  *)
+    echo "usage: wifimon {on [ch]|cap [ch]|capfile [name]|hopcap [_ dwell]|hopfile [name dwell]|status|restore}"
+    ;;
+esac

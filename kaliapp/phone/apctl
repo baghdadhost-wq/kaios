@@ -1,0 +1,71 @@
+#!/bin/bash
+# apctl - run a real access point (hostapd) on the INTERNAL chip's dedicated ap0 vif.
+# The Prima chip exposes NL80211_IFTYPE_AP, so a separate ap0 interface can host an AP
+# while wlan0 stays connected (combos: managed + AP, <=2 channels). RX+TX full AP.
+# Runs inside the Kali chroot (root). "stop" tears everything down.
+AP=ap0
+UP=wlan0
+APIP=192.168.50.1
+SUB=192.168.50
+LEASE=/tmp/dnsmasq.leases
+
+cleanup() {
+  pkill -f "hostapd /tmp/hostapd.conf" 2>/dev/null
+  pkill -f "dnsmasq -C /tmp/dnsmasq.conf" 2>/dev/null
+  iptables-legacy -t nat -F 2>/dev/null
+  iptables-legacy -F FORWARD 2>/dev/null
+  iw dev $AP del 2>/dev/null
+  echo 0 > /proc/sys/net/ipv4/ip_forward 2>/dev/null
+}
+
+start() {
+  mode="$1"; SSID="$2"; PASS="$3"; CH="$4"
+  [ -z "$CH" ] && CH=6
+  iw dev $AP del 2>/dev/null
+  iw dev $UP interface add $AP type __ap || { echo "فشل إنشاء $AP"; exit 1; }
+  ifconfig $AP $APIP netmask 255.255.255.0 up
+  # hostapd config
+  {
+    echo "interface=$AP"; echo "driver=nl80211"; echo "ssid=$SSID"
+    echo "hw_mode=g"; echo "channel=$CH"; echo "ieee80211n=1"
+    if [ "$mode" = "wpa2" ] && [ -n "$PASS" ]; then
+      echo "wpa=2"; echo "wpa_passphrase=$PASS"
+      echo "wpa_key_mgmt=WPA-PSK"; echo "rsn_pairwise=CCMP"
+    fi
+  } > /tmp/hostapd.conf
+  # dnsmasq: DHCP (+DNS). portal => every name resolves to us.
+  {
+    echo "interface=$AP"; echo "bind-interfaces"
+    echo "dhcp-range=$SUB.10,$SUB.200,12h"
+    echo "dhcp-option=3,$APIP"; echo "dhcp-option=6,$APIP"
+    echo "dhcp-leasefile=$LEASE"
+    [ "$mode" = "portal" ] && echo "address=/#/$APIP"
+  } > /tmp/dnsmasq.conf
+  echo 1 > /proc/sys/net/ipv4/ip_forward
+  if [ "$mode" != "portal" ]; then
+    iptables-legacy -t nat -A POSTROUTING -o $UP -j MASQUERADE
+    iptables-legacy -A FORWARD -i $AP -o $UP -j ACCEPT
+    iptables-legacy -A FORWARD -i $UP -o $AP -m state --state RELATED,ESTABLISHED -j ACCEPT
+  fi
+  pkill -f "dnsmasq -C /tmp/dnsmasq.conf" 2>/dev/null; sleep 1
+  dnsmasq -C /tmp/dnsmasq.conf
+  trap 'echo; echo "إيقاف وتنظيف ..."; cleanup; exit 0' INT TERM EXIT
+  echo "AP '$SSID' على القناة $CH عبر $AP ($APIP)."
+  [ "$mode" = "portal" ] && echo "بوّابة أسر: كل DNS → $APIP (شغّل خادم ويب على المنفذ 80)." || echo "مشاركة إنترنت عبر $UP مفعّلة."
+  echo "اضغط «إيقاف» لإنهاء AP وتنظيف كل شيء."
+  hostapd /tmp/hostapd.conf
+}
+
+case "$1" in
+  ap)     start wpa2 "${2:-MyAP}" "$3" "$4" ;;
+  openap) start open "${2:-FreeWiFi}" "" "$3" ;;
+  portal) start portal "${2:-FreeWiFi}" "" "$3" ;;
+  clients)
+    echo "=== عملاء DHCP (IP / MAC / اسم) ==="
+    cat "$LEASE" 2>/dev/null | awk '{print $3"  "$2"  "$4}'
+    echo "=== محطات مرتبطة بـ$AP ==="
+    iw dev $AP station dump 2>/dev/null | grep -E "Station|signal:|connected time"
+    ;;
+  stop)   cleanup; echo "تم إيقاف AP وتنظيف NAT والواجهة." ;;
+  *) echo "usage: apctl {ap SSID PASS [ch]|openap SSID [ch]|portal SSID [ch]|clients|stop}" ;;
+esac

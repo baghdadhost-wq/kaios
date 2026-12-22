@@ -1,0 +1,41 @@
+#!/system/bin/sh
+BASE=/data/local/kalictl; J=$BASE/jobs; KS=/data/local/kali-start.sh
+echo "Content-Type: text/plain; charset=utf-8"; echo "Cache-Control: no-store"; echo
+arg() { echo "$QUERY_STRING" | tr '&' '\n' | grep "^$1=" | head -1 | cut -d= -f2-; }
+TOK=$(cat $BASE/token 2>/dev/null); [ "$(arg t)" = "$TOK" ] || { echo "ERR token"; exit 0; }
+date +%s > $BASE/alive
+A=$(arg a); ID=$(arg id)
+case "$ID" in ''|*[!0-9]*) ID=0;; esac
+b64d() { echo "$1" | busybox base64 -d 2>/dev/null; }
+case "$A" in
+  ping) echo OK ;;
+  start)
+    CMD=$(b64d "$(arg c)"); TMO=$(arg tmo); case "$TMO" in ''|*[!0-9]*) TMO=300;; esac
+    i=$(date +%s | tail -c 6)$(busybox od -An -tu1 -N2 /dev/urandom | tr -cd 0-9 | cut -c1-3); O=$J/$i.out
+    : > $O
+    # the command runs inside the chroot, so its script must sit in the chroot's /tmp
+    printf '%s' "$CMD" > /data/local/kali/tmp/$i.cmd 2>/dev/null
+    ( echo "\$ $CMD"
+      timeout $TMO /system/bin/sh $KS /bin/bash /tmp/$i.cmd 2>&1
+      echo; echo "[exit $?]"
+      rm -f /data/local/kali/tmp/$i.cmd ) >> $O 2>&1 &
+    echo $! > $J/$i.pid
+    echo "$i"
+    ;;
+  poll)
+    O=$J/$ID.out; OFF=$(arg off); case "$OFF" in ''|*[!0-9]*) OFF=1;; esac
+    [ -f "$O" ] || { echo "@@gone"; exit 0; }
+    P=$(cat $J/$ID.pid 2>/dev/null); AL=0; [ -n "$P" ] && kill -0 $P 2>/dev/null && AL=1
+    SZ=$(wc -c < "$O")
+    echo "@@off $((SZ+1))"; echo "@@alive $AL"
+    busybox tail -c +$OFF "$O"
+    ;;
+  stop)
+    P=$(cat $J/$ID.pid 2>/dev/null)
+    [ -n "$P" ] && { PG=$(cat /proc/$P/stat 2>/dev/null | cut -d" " -f5); kill -- -${PG:-$P} 2>/dev/null; kill $P 2>/dev/null; }
+    pkill -f "kali-start.sh" 2>/dev/null
+    echo stopped
+    ;;
+  clean) rm -f $J/*.out $J/*.pid 2>/dev/null; echo cleaned ;;
+  *) echo "ERR action" ;;
+esac

@@ -1,0 +1,51 @@
+make: Entering directory '/home/mustapha89/nokia/kernel'
+  GEN     ./Makefile
+scripts/kconfig/conf  --olddefconfig Kconfig
+#
+# configuration written to .config
+#
+make: Leaving directory '/home/mustapha89/nokia/kernel'
+4.9.240-perf-g4f9e270fd77f
+  CC      net/wireless/mesh.o
+  CC      net/wireless/ap.o
+  CC      net/wireless/trace.o
+  CC      net/wireless/ocb.o
+  CC      net/wireless/regdb.o
+  CC      net/wireless/wext-core.o
+  CC      net/wireless/wext-proc.o
+  CC      net/wireless/wext-spy.o
+  CC      net/wireless/wext-priv.o
+  LD      net/wireless/cfg80211.o
+  LD      net/wireless/built-in.o
+  LD      net/built-in.o
+  GEN     .version
+  LD      vmlinux.o
+  MODPOST vmlinux.o
+  CHK     include/generated/compile.h
+  UPD     include/generated/compile.h
+  CC      init/version.o
+  LD      init/built-in.o
+  KSYM    .tmp_kallsyms1.o
+  KSYM    .tmp_kallsyms2.o
+  LD      vmlinux
+  SORTEX  vmlinux
+  SYSMAP  System.map
+find: ‘arch/arm/boot/dts/’: No such file or directory
+  OBJCOPY arch/arm/boot/Image
+  Building modules, stage 2.
+  MODPOST 2 modules
+  CC      arch/arm/oprofile/oprofile.mod.o
+  Kernel: arch/arm/boot/Image is ready
+  CC      drivers/video/backlight/lcd.mod.o
+find: ‘arch/arm/boot/dts/’: No such file or directory
+  GZIP    arch/arm/boot/compressed/piggy_data
+  LD [M]  drivers/video/backlight/lcd.ko
+  LD [M]  arch/arm/oprofile/oprofile.ko
+  AS      arch/arm/boot/compressed/piggy.o
+  LD      arch/arm/boot/compressed/vmlinux
+  OBJCOPY arch/arm/boot/zImage
+  Kernel: arch/arm/boot/zImage is ready
+make: Leaving directory '/home/mustapha89/nokia/kernel'
+-rw-r--r-- 1 mustapha89 mustapha89  500962 Dec 21 21:35 out2/Module.symvers
+-rwxr-xr-x 1 mustapha89 mustapha89 7080048 Dec 21 21:35 out2/arch/arm/boot/zImage
+BUILD_DONE

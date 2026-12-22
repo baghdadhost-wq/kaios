@@ -1,0 +1,19 @@
+{
+  "version": "1.0.0",
+  "name": "Kali",
+  "description": "Run Kali Linux tools through a local root helper (no network)",
+  "launch_path": "/index.html",
+  "type": "certified",
+  "icons": {
+    "56": "/icons/icon56.png",
+    "112": "/icons/icon112.png"
+  },
+  "developer": {
+    "name": "local"
+  },
+  "permissions": {
+    "engmode-extension": {}
+  },
+  "default_locale": "en-US",
+  "cursor": false
+}

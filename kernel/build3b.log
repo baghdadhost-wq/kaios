@@ -1,0 +1,55 @@
+make: Entering directory '/home/mustapha89/nokia/kernel'
+  GEN     ./Makefile
+scripts/kconfig/conf  --olddefconfig Kconfig
+#
+# configuration written to .config
+#
+make: Leaving directory '/home/mustapha89/nokia/kernel'
+# CONFIG_VLAN_8021Q is not set
+# CONFIG_CFG80211_WEXT is not set
+CONFIG_MAC80211=m
+# CONFIG_MAC80211_MESH is not set
+4.9.240-perf-g4f9e270fd77f
+  LD [M]  drivers/net/wireless/ath/ath.ko
+  LD [M]  drivers/net/wireless/ath/ath6kl/ath6kl_core.ko
+  LD [M]  drivers/net/wireless/ath/ath6kl/ath6kl_usb.ko
+  LD [M]  drivers/net/wireless/ath/ath9k/ath9k_common.ko
+  LD [M]  drivers/net/wireless/ath/ath9k/ath9k_htc.ko
+  LD [M]  drivers/net/wireless/ath/ath9k/ath9k_hw.ko
+  LD [M]  drivers/net/wireless/ath/carl9170/carl9170.ko
+  LD [M]  drivers/net/wireless/atmel/at76c50x-usb.ko
+  LD [M]  drivers/net/wireless/broadcom/brcm80211/brcmfmac/brcmfmac.ko
+  LD [M]  drivers/net/wireless/broadcom/brcm80211/brcmutil/brcmutil.ko
+  LD [M]  drivers/net/wireless/intersil/p54/p54common.ko
+  LD [M]  drivers/net/wireless/intersil/p54/p54usb.ko
+  LD [M]  drivers/net/wireless/marvell/libertas/libertas.ko
+  LD [M]  drivers/net/wireless/marvell/libertas/usb8xxx.ko
+  LD [M]  drivers/net/wireless/marvell/mwifiex/mwifiex.ko
+  LD [M]  drivers/net/wireless/marvell/mwifiex/mwifiex_usb.ko
+  LD [M]  drivers/net/wireless/mediatek/mt7601u/mt7601u.ko
+  LD [M]  drivers/net/wireless/ralink/rt2x00/rt2500usb.ko
+  LD [M]  drivers/net/wireless/ralink/rt2x00/rt2800lib.ko
+  LD [M]  drivers/net/wireless/ralink/rt2x00/rt2x00lib.ko
+  LD [M]  drivers/net/wireless/ralink/rt2x00/rt2800usb.ko
+  LD [M]  drivers/net/wireless/ralink/rt2x00/rt73usb.ko
+  LD [M]  drivers/net/wireless/ralink/rt2x00/rt2x00usb.ko
+  LD [M]  drivers/net/wireless/realtek/rtl818x/rtl8187/rtl8187.ko
+  LD [M]  drivers/net/wireless/realtek/rtl8xxxu/rtl8xxxu.ko
+  LD [M]  drivers/net/wireless/realtek/rtlwifi/rtl8192c/rtl8192c-common.ko
+  LD [M]  drivers/net/wireless/realtek/rtlwifi/rtl8192cu/rtl8192cu.ko
+  LD [M]  drivers/net/wireless/realtek/rtlwifi/rtlwifi.ko
+  LD [M]  drivers/net/wireless/realtek/rtlwifi/rtl_usb.ko
+  LD [M]  drivers/net/wireless/rndis_wlan.ko
+  LD [M]  drivers/net/wireless/rsi/rsi_91x.ko
+  LD [M]  drivers/net/wireless/rsi/rsi_sdio.ko
+  LD [M]  drivers/net/wireless/zydas/zd1211rw/zd1211rw.ko
+  LD [M]  drivers/net/wireless/rsi/rsi_usb.ko
+  LD [M]  drivers/staging/rtl8188eu/r8188eu.ko
+  LD [M]  drivers/staging/rtl8712/r8712u.ko
+  LD [M]  net/mac80211/mac80211.ko
+  LD [M]  lib/crc-itu-t.ko
+  LD [M]  net/wireless/lib80211.ko
+make: Leaving directory '/home/mustapha89/nokia/kernel'
+-rw-r--r-- 1 mustapha89 mustapha89  567999 Dec 21 22:06 out3/Module.symvers
+-rwxr-xr-x 1 mustapha89 mustapha89 7231360 Dec 21 22:06 out3/arch/arm/boot/zImage
+BUILD_DONE

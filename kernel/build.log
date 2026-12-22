@@ -1,0 +1,78 @@
+make: Entering directory '/home/mustapha89/nokia/kernel'
+  HOSTCC  scripts/basic/fixdep
+  GEN     ./Makefile
+  HOSTCC  scripts/kconfig/conf.o
+  SHIPPED scripts/kconfig/zconf.tab.c
+  SHIPPED scripts/kconfig/zconf.lex.c
+  SHIPPED scripts/kconfig/zconf.hash.c
+  HOSTCC  scripts/kconfig/zconf.tab.o
+In file included from scripts/kconfig/zconf.tab.c:2578:
+In function ‘dep_stack_insert’,
+    inlined from ‘sym_check_print_recursive’ at /home/mustapha89/nokia/kernel/scripts/kconfig/symbol.c:1103:3,
+    inlined from ‘sym_check_deps’ at /home/mustapha89/nokia/kernel/scripts/kconfig/symbol.c:1280:3:
+/home/mustapha89/nokia/kernel/scripts/kconfig/symbol.c:1079:19: warning: storing the address of local variable ‘cv_stack’ in ‘check_top’ [-Wdangling-pointer=]
+ 1079 |         check_top = stack;
+      |         ~~~~~~~~~~^~~~~~~
+/home/mustapha89/nokia/kernel/scripts/kconfig/symbol.c: In function ‘sym_check_deps’:
+/home/mustapha89/nokia/kernel/scripts/kconfig/symbol.c:1100:26: note: ‘cv_stack’ declared here
+ 1100 |         struct dep_stack cv_stack;
+      |                          ^~~~~~~~
+/home/mustapha89/nokia/kernel/scripts/kconfig/symbol.c:1070:4: note: ‘check_top’ declared here
+ 1070 | } *check_top;
+      |    ^~~~~~~~~
+  HOSTLD  scripts/kconfig/conf
+scripts/kconfig/conf  --olddefconfig Kconfig
+#
+# configuration written to .config
+#
+make: Leaving directory '/home/mustapha89/nokia/kernel'
+CONFIG_LOCALVERSION="-perf-g4f9e270fd77f"
+# CONFIG_LOCALVERSION_AUTO is not set
+# CONFIG_MODULE_SIG_FORCE is not set
+CONFIG_NETFILTER_XT_TARGET_HL=y
+CONFIG_IP_NF_TARGET_TTL=y
+CONFIG_IP6_NF_TARGET_HL=y
+4.9.240-perf-g4f9e270fd77f
+  UPD     include/generated/compile.h
+  CC      init/version.o
+  LD      init/built-in.o
+  KSYM    .tmp_kallsyms1.o
+  KSYM    .tmp_kallsyms2.o
+  LD      vmlinux
+  SORTEX  vmlinux
+  SYSMAP  System.map
+find: ‘arch/arm/boot/dts/’: No such file or directory
+  OBJCOPY arch/arm/boot/Image
+  Building modules, stage 2.
+  MODPOST 3 modules
+  Kernel: arch/arm/boot/Image is ready
+find: ‘arch/arm/boot/dts/’: No such file or directory
+  CC      arch/arm/oprofile/oprofile.mod.o
+  CC      drivers/video/backlight/lcd.mod.o
+  CC      net/bridge/br_netfilter.mod.o
+  LD [M]  net/bridge/br_netfilter.ko
+  LD [M]  drivers/video/backlight/lcd.ko
+  LD [M]  arch/arm/oprofile/oprofile.ko
+/home/mustapha89/nokia/arm-eabi-4.8/bin/arm-eabi-size: 'arch/arm/boot/compressed/../../../../vmlinux': No such file
+  LDS     arch/arm/boot/compressed/vmlinux.lds
+  AS      arch/arm/boot/compressed/head.o
+  GZIP    arch/arm/boot/compressed/piggy_data
+  CC      arch/arm/boot/compressed/misc.o
+  CC      arch/arm/boot/compressed/decompress.o
+  CC      arch/arm/boot/compressed/string.o
+  SHIPPED arch/arm/boot/compressed/hyp-stub.S
+  SHIPPED arch/arm/boot/compressed/lib1funcs.S
+  SHIPPED arch/arm/boot/compressed/ashldi3.S
+  SHIPPED arch/arm/boot/compressed/bswapsdi2.S
+  AS      arch/arm/boot/compressed/hyp-stub.o
+  AS      arch/arm/boot/compressed/lib1funcs.o
+  AS      arch/arm/boot/compressed/ashldi3.o
+  AS      arch/arm/boot/compressed/bswapsdi2.o
+  AS      arch/arm/boot/compressed/piggy.o
+  LD      arch/arm/boot/compressed/vmlinux
+  OBJCOPY arch/arm/boot/zImage
+  Kernel: arch/arm/boot/zImage is ready
+make: Leaving directory '/home/mustapha89/nokia/kernel'
+-rw-r--r-- 1 mustapha89 mustapha89  500732 Dec 21 00:35 out/Module.symvers
+-rwxr-xr-x 1 mustapha89 mustapha89 7048960 Dec 21 00:35 out/arch/arm/boot/zImage
+BUILD_DONE
